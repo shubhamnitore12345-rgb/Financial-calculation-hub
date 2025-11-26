@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Financial Hub</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #1e293b;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --accent: #3b82f6;
+            --text: #334155;
+            --screen-bg: #0f172a;
+            --screen-text: #00ff88;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 50px; }
+
+        /* --- Header & Hero --- */
+        header { text-align: center; padding: 40px 20px; }
+        h1 { color: var(--secondary); font-weight: 700; margin-bottom: 10px; }
+        p { color: #64748b; }
+
+        /* --- Large Digital Calculator --- */
+        .hero-calculator {
+            background: var(--secondary);
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto 50px auto;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .calc-screen {
+            background: var(--screen-bg);
+            color: var(--screen-text);
+            font-family: 'Courier New', monospace;
+            font-size: 2.5rem;
+            text-align: right;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            height: 80px;
+            overflow: hidden;
+            letter-spacing: 2px;
+        }
+
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .calc-btn {
+            background: #334155;
+            border: none;
+            color: white;
+            padding: 20px;
+            font-size: 1.2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .calc-btn:hover { background: #475569; }
+        .calc-btn.op { background: var(--primary); }
+        .calc-btn.op:hover { background: var(--accent); }
+        .calc-btn.clear { background: #ef4444; }
+        .calc-btn.equal { grid-column: span 2; background: #10b981; }
+
+        /* --- Financial Section --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        
+        .section-title { font-size: 1.5rem; margin-bottom: 20px; color: var(--secondary); border-left: 5px solid var(--primary); padding-left: 15px; }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .tool-card {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 600;
+            color: var(--secondary);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .tool-card.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* --- Dynamic Calculator Area --- */
+        #dynamic-calculator {
+            background: var(--surface);
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            display: none; /* Hidden by default */
+        }
+
+        #dynamic-calculator h2 { margin-bottom: 20px; color: var(--primary); }
+
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 5px; font-size: 0.9rem; font-weight: 600; }
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+        .input-group input:focus { border-color: var(--primary); outline: none; }
+
+        .action-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .action-btn:hover { background: var(--primary); }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .result-value { font-size: 2rem; color: #15803d; font-weight: 700; margin-top: 5px; }
+        .result-label { font-size: 0.9rem; color: #166534; text-transform: uppercase; letter-spacing: 1px; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Financial Suite</h1>
+        <p>Your all-in-one calculation hub</p>
+    </header>
+
+    <!-- LARGE DIGITAL CALCULATOR -->
+    <div class="hero-calculator">
+        <div class="calc-screen" id="mainScreen">0</div>
+        <div class="calc-grid">
+            <button class="calc-btn clear" onclick="clearCalc()">AC</button>
+            <button class="calc-btn op" onclick="appendCalc('/')">÷</button>
+            <button class="calc-btn op" onclick="appendCalc('*')">×</button>
+            <button class="calc-btn" onclick="backspace()">⌫</button>
+            
+            <button class="calc-btn" onclick="appendCalc('7')">7</button>
+            <button class="calc-btn" onclick="appendCalc('8')">8</button>
+            <button class="calc-btn" onclick="appendCalc('9')">9</button>
+            <button class="calc-btn op" onclick="appendCalc('-')">-</button>
+            
+            <button class="calc-btn" onclick="appendCalc('4')">4</button>
+            <button class="calc-btn" onclick="appendCalc('5')">5</button>
+            <button class="calc-btn" onclick="appendCalc('6')">6</button>
+            <button class="calc-btn op" onclick="appendCalc('+')">+</button>
+            
+            <button class="calc-btn" onclick="appendCalc('1')">1</button>
+            <button class="calc-btn" onclick="appendCalc('2')">2</button>
+            <button class="calc-btn" onclick="appendCalc('3')">3</button>
+            <button class="calc-btn equal" onclick="solveCalc()">=</button>
+            
+            <button class="calc-btn" style="grid-column: span 2" onclick="appendCalc('0')">0</button>
+            <button class="calc-btn" onclick="appendCalc('.')">.</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <h3 class="section-title">Select a Financial Calculator</h3>
+        
+        <!-- CALCULATOR SELECTION GRID -->
+        <div class="tools-grid" id="toolsGrid">
+            <!-- Items injected via JS -->
+        </div>
+
+        <!-- DYNAMIC CALCULATOR FORM -->
+        <div id="dynamic-calculator">
+            <h2 id="calc-title">Calculator</h2>
+            <div id="calc-inputs"></div>
+            <button class="action-btn" onclick="calculateResult()">Calculate</button>
+            <div id="calc-result" style="display:none;">
+                <div class="result-box">
+                    <div class="result-label" id="res-label">Result</div>
+                    <div class="result-value" id="res-value">0.00</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    /* =========================================
+       1. TOP DIGITAL CALCULATOR LOGIC
+       ========================================= */
+    const screen = document.getElementById('mainScreen');
+    let expression = "";
+
+    function appendCalc(val) {
+        if(screen.innerText === '0' && val !== '.') expression = "";
+        expression += val;
+        screen.innerText = expression;
+    }
+
+    function clearCalc() {
+        expression = "";
+        screen.innerText = "0";
+    }
+
+    function backspace() {
+        expression = expression.slice(0, -1);
+        screen.innerText = expression.length > 0 ? expression : "0";
+    }
+
+    function solveCalc() {
+        try {
+            // Safety replace for nice symbols
+            let evalExpr = expression.replace(/×/g, '*').replace(/÷/g, '/');
+            let result = eval(evalExpr); 
+            // Handle floating point errors
+            if(!Number.isInteger(result)) result = result.toFixed(4);
+            screen.innerText = result;
+            expression = result.toString();
+        } catch {
+            screen.innerText = "Error";
+            expression = "";
+        }
+    }
+
+    /* =========================================
+       2. FINANCIAL CALCULATORS CONFIGURATION
+       ========================================= */
+    const calculators = [
+        { 
+            id: 1, name: "Mortgage Calculator", 
+            inputs: [
+                { id: "p", label: "Loan Amount ($)", type: "number" },
+                { id: "r", label: "Interest Rate (%)", type: "number" },
+                { id: "n", label: "Loan Term (Years)", type: "number" }
+            ],
+            formula: (vals) => {
+                let r = vals.r / 100 / 12;
+                let n = vals.n * 12;
+                let m = vals.p * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+                return { val: formatCurrency(m), label: "Monthly Payment" };
+            }
+        },
+        { 
+            id: 2, name: "Loan Calculator", 
+            // Same logic as mortgage usually
+            inputs: [
+                { id: "p", label: "Loan Amount ($)", type: "number" },
+                { id: "r", label: "Annual Rate (%)", type: "number" },
+                { id: "n", label: "Months to Pay", type: "number" }
+            ],
+            formula: (vals) => {
+                let r = vals.r / 100 / 12;
+                let m = vals.p * (r * Math.pow(1 + r, vals.n)) / (Math.pow(1 + r, vals.n) - 1);
+                return { val: formatCurrency(m), label: "Monthly Payment" };
+            }
+        },
+        { 
+            id: 3, name: "Auto Loan Calculator", 
+            inputs: [
+                { id: "p", label: "Car Price ($)", type: "number" },
+                { id: "d", label: "Down Payment ($)", type: "number" },
+                { id: "r", label: "Interest Rate (%)", type: "number" },
+                { id: "n", label: "Loan Term (Months)", type: "number" }
+            ],
+            formula: (vals) => {
+                let loan = vals.p - vals.d;
+                let r = vals.r / 100 / 12;
+                let m = loan * (r * Math.pow(1 + r, vals.n)) / (Math.pow(1 + r, vals.n) - 1);
+                return { val: formatCurrency(m), label: "Monthly Payment" };
+            }
+        },
+        { 
+            id: 4, name: "Interest Calculator (Simple)", 
+            inputs: [
+                { id: "p", label: "Principal ($)", type: "number" },
+                { id: "r", label: "Annual Rate (%)", type: "number" },
+                { id: "t", label: "Time (Years)", type: "number" }
+            ],
+            formula: (vals) => {
+                let i = vals.p * (vals.r / 100) * vals.t;
+                return { val: formatCurrency(i), label: "Total Interest Earned" };
+            }
+        },
+        { 
+            id: 5, name: "Payment Calculator", 
+            inputs: [
+                { id: "total", label: "Total Amount ($)", type: "number" },
+                { id: "months", label: "Number of Months", type: "number" }
+            ],
+            formula: (vals) => {
+                return { val: formatCurrency(vals.total / vals.months), label: "Monthly Payment (No Interest)" };
+            }
+        },
+        { 
+            id: 6, name: "Retirement Calculator", 
+            inputs: [
+                { id: "curr", label: "Current Savings ($)", type: "number" },
+                { id: "add", label: "Monthly Contribution ($)", type: "number" },
+                { id: "years", label: "Years to Grow", type: "number" },
+                { id: "rate", label: "Expected Return (%)", type: "number" }
+            ],
+            formula: (vals) => {
+                let r = vals.rate / 100 / 12;
+                let n = vals.years * 12;
+                // Future value of lump sum + Future value of series
+                let fv = vals.curr * Math.pow(1 + r, n) + 
+                         (vals.add * (Math.pow(1 + r, n) - 1) / r);
+                return { val: formatCurrency(fv), label: "Future Value" };
+            }
+        },
+        { 
+            id: 7, name: "Amortization Calculator", 
+            inputs: [
+                { id: "p", label: "Loan Amount ($)", type: "number" },
+                { id: "r", label: "Rate (%)", type: "number" },
+                { id: "n", label: "Years", type: "number" }
+            ],
+            formula: (vals) => {
+                let r = vals.r / 100 / 12;
+                let n = vals.n * 12;
+                let m = vals.p * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+                let totalPaid = m * n;
+                let totalInt = totalPaid - vals.p;
+                return { val: formatCurrency(totalInt), label: "Total Interest Paid Over Life" };
+            }
+        },
+        { 
+            id: 8, name: "Investment Calculator", 
+            inputs: [
+                { id: "p", label: "Starting Amount ($)", type: "number" },
+                { id: "r", label: "Return Rate (%)", type: "number" },
+                { id: "t", label: "Time (Years)", type: "number" }
+            ],
+            formula: (vals) => {
+                let res = vals.p * Math.pow((1 + vals.r/100), vals.t);
+                return { val: formatCurrency(res), label: "Total Value" };
+            }
+        },
+        { 
+            id: 9, name: "Inflation Calculator", 
+            inputs: [
+                { id: "amt", label: "Current Cost ($)", type: "number" },
+                { id: "rate", label: "Inflation Rate (%)", type: "number" },
+                { id: "years", label: "Years", type: "number" }
+            ],
+            formula: (vals) => {
+                let res = vals.amt * Math.pow((1 + vals.rate/100), vals.years);
+                return { val: formatCurrency(res), label: "Future Cost" };
+            }
+        },
+        { 
+            id: 10, name: "Finance Calculator (ROI)", 
+            inputs: [
+                { id: "gain", label: "Gain from Investment ($)", type: "number" },
+                { id: "cost", label: "Cost of Investment ($)", type: "number" }
+            ],
+            formula: (vals) => {
+                let roi = ((vals.gain - vals.cost) / vals.cost) * 100;
+                return { val: roi.toFixed(2) + "%", label: "Return on Investment" };
+            }
+        },
+        { 
+            id: 11, name: "Income Tax Calculator (Est)", 
+            inputs: [
+                { id: "inc", label: "Annual Income ($)", type: "number" },
+                { id: "rate", label: "Tax Rate (%)", type: "number" }
+            ],
+            formula: (vals) => {
+                let tax = vals.inc * (vals.rate / 100);
+                let net = vals.inc - tax;
+                return { val: formatCurrency(net), label: "Net Income after Tax" };
+            }
+        },
+        { 
+            id: 12, name: "Compound Interest Calc", 
+            inputs: [
+                { id: "p", label: "Principal ($)", type: "number" },
+                { id: "r", label: "Annual Rate (%)", type: "number" },
+                { id: "n", label: "Times Compounded / Year", type: "number" },
+                { id: "t", label: "Years", type: "number" }
+            ],
+            formula: (vals) => {
+                let amount = vals.p * Math.pow((1 + (vals.r/100)/vals.n), (vals.n * vals.t));
+                return { val: formatCurrency(amount), label: "Total Amount" };
+            }
+        },
+        { 
+            id: 13, name: "Salary Calculator", 
+            inputs: [
+                { id: "hourly", label: "Hourly Wage ($)", type: "number" },
+                { id: "hours", label: "Hours per Week", type: "number" }
+            ],
+            formula: (vals) => {
+                // 52 weeks in a year
+                let yearly = vals.hourly * vals.hours * 52;
+                return { val: formatCurrency(yearly), label: "Annual Salary (Pre-Tax)" };
+            }
+        },
+        { 
+            id: 14, name: "Interest Rate Calculator", 
+            inputs: [
+                { id: "total", label: "Total Repayment ($)", type: "number" },
+                { id: "p", label: "Loan Principal ($)", type: "number" }
+            ],
+            formula: (vals) => {
+                let interestAmt = vals.total - vals.p;
+                let pct = (interestAmt / vals.p) * 100;
+                return { val: pct.toFixed(2) + "%", label: "Total Interest Percentage" };
+            }
+        },
+        { 
+            id: 15, name: "Sales Tax Calculator", 
+            inputs: [
+                { id: "price", label: "Price ($)", type: "number" },
+                { id: "tax", label: "Tax Rate (%)", type: "number" }
+            ],
+            formula: (vals) => {
+                let total = vals.price * (1 + vals.tax / 100);
+                return { val: formatCurrency(total), label: "Total Price with Tax" };
+            }
+        }
+    ];
+
+    /* =========================================
+       3. DOM GENERATION & INTERACTION
+       ========================================= */
+    const grid = document.getElementById('toolsGrid');
+    const dCalc = document.getElementById('dynamic-calculator');
+    const dTitle = document.getElementById('calc-title');
+    const dInputs = document.getElementById('calc-inputs');
+    const dResBox = document.getElementById('calc-result');
+    const resVal = document.getElementById('res-value');
+    const resLabel = document.getElementById('res-label');
+
+    let currentCalc = null;
+
+    // Generate Buttons
+    calculators.forEach(calc => {
+        const btn = document.createElement('div');
+        btn.className = 'tool-card';
+        btn.textContent = calc.name;
+        btn.onclick = () => loadCalculator(calc, btn);
+        grid.appendChild(btn);
+    });
+
+    function formatCurrency(num) {
+        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(num);
+    }
+
+    function loadCalculator(calc, btnElement) {
+        // Active state UI
+        document.querySelectorAll('.tool-card').forEach(b => b.classList.remove('active'));
+        btnElement.classList.add('active');
+
+        // Setup Form
+        currentCalc = calc;
+        dCalc.style.display = 'block';
+        dTitle.textContent = calc.name;
+        dInputs.innerHTML = '';
+        dResBox.style.display = 'none';
+
+        // Generate Inputs
+        calc.inputs.forEach(inp => {
+            const group = document.createElement('div');
+            group.className = 'input-group';
+            group.innerHTML = `
+                <label>${inp.label}</label>
+                <input type="${inp.type}" id="${inp.id}" placeholder="0" step="any">
+            `;
+            dInputs.appendChild(group);
+        });
+
+        // Scroll to calculator
+        dCalc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function calculateResult() {
+        if(!currentCalc) return;
+
+        // Gather values
+        let values = {};
+        let valid = true;
+
+        currentCalc.inputs.forEach(inp => {
+            const val = parseFloat(document.getElementById(inp.id).value);
+            if(isNaN(val)) {
+                valid = false;
+            }
+            values[inp.id] = val;
+        });
+
+        if(!valid) {
+            alert("Please enter valid numbers in all fields.");
+            return;
+        }
+
+        // Run Formula
+        try {
+            const resultObj = currentCalc.formula(values);
+            resLabel.textContent = resultObj.label;
+            resVal.textContent = resultObj.val;
+            dResBox.style.display = 'block';
+        } catch (e) {
+            alert("Calculation error. Please check your inputs.");
+        }
+    }
+</script>
+
+</body>
+</html>
